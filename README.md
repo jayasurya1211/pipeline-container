@@ -1,30 +1,4 @@
-# gcp-terraform-foundation
 
-Terraform for a small GCP data platform: weather ingestion into Cloud Storage, raw and curated tables in BigQuery, and an optional Composer environment for orchestration.
-
-- Project: de-project-512112
-- Region: asia-south1
-- State: GCS remote backend (bucket de-project-512112-tfstate, prefix foundation/state, versioned)
-
-The ingestion container is built from [pipeline-container](https://github.com/jayasurya1211/pipeline-container).
-
-## Architecture
-
-```mermaid
-flowchart LR
-    SCH1["Cloud Scheduler 06:00 IST"] --> JOB["Cloud Run Job weather-ingest"]
-    API["Open-Meteo API"] --> JOB
-    AR["Artifact Registry pipeline-images"] --> JOB
-    JOB -->|"runs as pipeline-sa"| RAW["GCS raw bucket raw/weather/dt=YYYY-MM-DD"]
-    RAW --> EXT["BigQuery external table raw_weather"]
-    SCH2["Cloud Scheduler 06:30 IST"] -->|"BigQuery jobs API"| CUR
-    EXT -->|"MERGE sql/load_curated.sql"| CUR["BigQuery weather_hourly partitioned by forecast_time, clustered by city"]
-    CUR --> LS["Looker Studio dashboard"]
-    COMP["Cloud Composer optional, enable_composer toggle"] -.-> JOB
-    TF["Terraform"] --> STATE["GCS state bucket tfstate"]
-```
-
-## Dashboard
 
 ![Weather Pipeline dashboard](docs/dashboard.png)
 
