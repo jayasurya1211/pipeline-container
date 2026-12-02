@@ -1,3 +1,9 @@
 out/
 __pycache__/
 .pytest_cache/
+.venv/
+venv/
+.env
+*.pem
+*-key.json
+*credentials*.json
